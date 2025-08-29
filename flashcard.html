@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcards</title>
+  <style>
+    :root {
+      --shadow: 0 2px 4px hsla(0, 0%, 0%, 0.1);
+    }
+
+    body.light {
+      --bg-dark: hsl(0, 0%, 85%);
+      --bg: hsl(0, 0%, 96%);
+      --bg-light: hsl(0, 0%, 100%);
+      --text: hsl(0, 0%, 10%);
+      --text-muted: hsl(0, 0%, 40%);
+      --border: hsl(0, 0%, 80%);
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: sans-serif;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: var(--bg);
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      color: var(--text);
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    button {
+      background: var(--bg-light);
+      color: var(--text);
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease-in-out;
+    }
+
+    button:hover {
+      background: hsl(0, 0%, 95%);
+    }
+
+    
+    #flashcard-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    #flashcard-form input {
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-light);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    #flashcard-form input:focus {
+      outline: none;
+      border-color: var(--text-muted);
+    }
+
+    
+    .flashcard-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .flashcard {
+      width: 220px;
+      height: 160px;
+      perspective: 1000px;
+      position: relative;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .flashcard.flip .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-front,
+    .flashcard-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      background: var(--bg-light);
+      color: var(--text);
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+
+   
+.delete-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: crimson;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 0.9rem;
+  line-height: 18px;
+  text-align: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.delete-btn:hover {
+  background: darkred;
+}
+
+
+#delete-all {
+  margin-top: 1.5rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  font-weight: bold;
+  background: crimson;
+  color: white;
+  border: 1px solid darkred;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: 0.2s ease-in-out;
+}
+
+#delete-all:hover {
+  background: darkred;
+}
+  </style>
+</head>
+<body class="light">
+  <div class="container">
+    <h1>Flashcards</h1>
+    <p>Create your own flashcards and click to flip them! (Saved on this device)</p>
+
+    
+    <form id="flashcard-form">
+      <input type="text" id="question" placeholder="Enter a question" required>
+      <input type="text" id="answer" placeholder="Enter the answer" required>
+      <button type="submit">Add Flashcard</button>
+    </form>
+
+    
+    <div class="flashcard-container" id="flashcard-container"></div>
+
+    
+    <button id="delete-all">Delete All Flashcards</button>
+  </div>
+
+  <script>
+    const form = document.getElementById("flashcard-form");
+    const container = document.getElementById("flashcard-container");
+    const deleteAllBtn = document.getElementById("delete-all");
+
+    
+    let flashcards = JSON.parse(localStorage.getItem("flashcards")) || [];
+
+    function saveFlashcards() {
+      localStorage.setItem("flashcards", JSON.stringify(flashcards));
+    }
+
+    function renderFlashcards() {
+      container.innerHTML = "";
+      flashcards.forEach((card, index) => {
+        const flashcard = document.createElement("div");
+        flashcard.classList.add("flashcard");
+        flashcard.innerHTML = `
+          <div class="flashcard-inner">
+            <div class="flashcard-front">${card.question}</div>
+            <div class="flashcard-back">${card.answer}</div>
+          </div>
+          <button class="delete-btn">&times;</button>
+        `;
+
+        
+        flashcard.querySelector(".flashcard-inner").addEventListener("click", () => {
+          flashcard.classList.toggle("flip");
+        });
+
+        
+        flashcard.querySelector(".delete-btn").addEventListener("click", (e) => {
+          e.stopPropagation(); // prevent flip
+          flashcards.splice(index, 1);
+          saveFlashcards();
+          renderFlashcards();
+        });
+
+        container.appendChild(flashcard);
+      });
+    }
+
+    
+    renderFlashcards();
+
+    
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const question = document.getElementById("question").value;
+      const answer = document.getElementById("answer").value;
+
+      const newCard = { question, answer };
+      flashcards.push(newCard);
+
+      saveFlashcards();
+      renderFlashcards();
+      form.reset();
+    });
+
+    
+    deleteAllBtn.addEventListener("click", () => {
+      if (confirm("Are you sure you want to delete all flashcards?")) {
+        flashcards = [];
+        saveFlashcards();
+        renderFlashcards();
+      }
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+  

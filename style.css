@@ -1,0 +1,60 @@
+:root {
+    --shadow: 0 2px 4px hsla(0, 0%, 0%, 0.1);
+  }
+  
+  body.light {
+    --bg-dark: hsl(0, 0%, 85%);    
+    --bg: hsl(0, 0%, 96%);         
+    --bg-light: hsl(0, 0%, 100%);  
+    --text: hsl(0, 0%, 10%);       
+    --text-muted: hsl(0, 0%, 40%); 
+    --border: hsl(0, 0%, 80%);
+  }
+  
+  body {
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: sans-serif;
+    padding: 2rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  
+  .container {
+    background: var(--bg);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    max-width: 400px;
+    text-align: center;
+  }
+  
+  h1 {
+    color: var(--text);
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  button {
+    background: var(--bg-light);
+    color: var(--text);
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s ease-in-out;
+  }
+  
+  button:hover {
+    background: hsl(0, 0%, 95%);
+  }
